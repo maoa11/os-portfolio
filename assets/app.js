@@ -121,8 +121,9 @@ function cardHTML(p, n, small) {
 }
 
 /* ═══════════════ archive ═══════════════ */
-const STEP = 9;
-let activeCat = 'all', shown = STEP;
+/* phones open the archive with fewer cards — the button reveals the rest */
+const pageStep = () => (matchMedia('(max-width:760px)').matches ? 4 : 9);
+let activeCat = 'all', shown = pageStep();
 
 /* In "الكل" the archive leads with social, events and real estate — the
    categories the client wants a visitor to meet first. */
@@ -169,7 +170,7 @@ $('#filters').addEventListener('click', e => {
   const b = e.target.closest('button[data-cat]');
   if (!b) return;
   activeCat = b.dataset.cat;
-  shown = STEP;
+  shown = pageStep();
   $$('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
   renderGrid();
 });

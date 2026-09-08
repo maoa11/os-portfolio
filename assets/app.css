@@ -249,7 +249,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   filter:drop-shadow(0 14px 26px rgba(12,12,13,.20));
 }
 .card.has-pop:hover .pop{transform:translateX(50%) translateY(-1.6%) scale(1.01)}
-@media (max-width:720px){.card.has-pop .pop{inset-block-start:-13%;height:92%}}
+
 @media (prefers-reduced-motion:reduce){.card .pop{transition:none}}
 .card .media{
   display:block;position:relative;overflow:hidden;background:var(--wash);border-radius:2px;
@@ -313,10 +313,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 
 @media (max-width:1080px){
   .feat-row.strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:720px){
-  .feat-row.pair{grid-template-columns:1fr}
-  .feat{gap:34px}
 }
 
 /* =====================================================================
@@ -755,4 +751,52 @@ ul,ol{margin:0;padding:0;list-style:none}
 
   .v-craft{gap:5px}
   .v-craft span{padding:5px 10px;font-size:.6875rem}
+}
+
+/* =====================================================================
+   SHORTER ON PHONES
+   Same 28 works, half the scrolling: every card is two-up, descriptions
+   drop out of the grid, and the archive opens with six instead of nine.
+   ===================================================================== */
+@media (max-width:760px){
+  .sec{padding-block:28px}
+  .sec-head{margin-block-end:14px}
+  .feat{gap:20px}
+  .feat-row.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat-row.strip{padding-block-start:clamp(26px,7vw,34px)}
+
+  /* the one-line pitch belongs on the project page, not on every card */
+  .card .line{display:none}
+  .card .body{padding-block-start:9px;gap:3px}
+  .card h3,.card.sm h3,.feat-row.strip h3{font-size:.875rem;line-height:1.35}
+  .card .kicker{font-size:.5rem;gap:6px}
+
+  .grid{column-gap:10px}
+  .grid > *{margin-block-end:10px}
+  .more{margin-block-start:16px}
+  .more button{padding:12px 20px;font-size:.8125rem}
+
+  .rule::after{background-image:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 26px)}
+  .foot{padding-block:22px 28px}
+}
+
+@media (max-width:760px){
+  /* thumbnails crop to 3:4 instead of a full 9:16 — the whole film is one tap
+     away in the viewer, so the grid does not need to be a column of posters */
+  .card[data-orient="v"] .media{aspect-ratio:3/4}
+  .feat-row.strip{padding-block-start:26px}
+
+  .reel{aspect-ratio:16/9}
+  .node{padding:10px 12px}
+  .node p{font-size:.78125rem;line-height:1.55}
+  .proc-top{gap:14px}
+  .proc-top .col p + p{margin-block-start:.7em}
+  .grade-grid{gap:14px}
+}
+
+@media (max-width:760px){
+  /* the frame is 3:4 here, so the figure sits smaller and higher: head clearly
+     out of the frame, crowd still readable underneath him */
+  .card.has-pop .pop{inset-block-start:-20%;height:86%}
+  .feat-row.strip{padding-block-start:34px}
 }
