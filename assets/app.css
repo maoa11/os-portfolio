@@ -395,19 +395,37 @@ ul,ol{margin:0;padding:0;list-style:none}
 /* =====================================================================
    ARCHIVE
    ===================================================================== */
+/* names the chip row so the archive reads without guessing */
+.filters-label{
+  display:flex;align-items:center;gap:11px;
+  margin-block-end:clamp(10px,1.4vh,15px);
+}
+.filters-label b{
+  font-family:var(--f-sans);font-weight:700;font-size:.9375rem;
+  letter-spacing:-.005em;color:var(--ink);
+}
+.filters-label .mono{flex:none}
+.filters-label::after{
+  content:"";flex:1;height:1px;background:var(--line);
+}
+
 .filters{
   display:flex;gap:8px;overflow-x:auto;padding-block-end:4px;
   scrollbar-width:none;-ms-overflow-style:none;
 }
 .filters::-webkit-scrollbar{display:none}
 .filters button{
-  flex:none;padding:11px 16px;border-radius:100px;border:1px solid var(--line);
+  flex:none;display:inline-flex;align-items:center;gap:8px;
+  padding:11px 16px;border-radius:100px;border:1px solid var(--line);
   font-size:.8125rem;color:var(--ink-2);white-space:nowrap;
   transition:border-color .2s var(--ease),color .2s var(--ease),background .2s var(--ease);
 }
 .filters button:hover{border-color:var(--ink-3);color:var(--ink)}
 .filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.filters button i{font-style:normal;font-family:var(--f-mono);font-size:.625rem;opacity:.55;margin-inline-start:7px;direction:ltr;unicode-bidi:isolate}
+.filters button i{
+  font-style:normal;font-family:var(--f-mono);font-size:.625rem;opacity:.5;
+  direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;
+}
 
 .grid{columns:3;column-gap:var(--gap);margin-block-start:clamp(16px,2.4vh,28px)}
 .grid > *{break-inside:avoid;margin-block-end:var(--gap);display:block}
@@ -799,4 +817,12 @@ ul,ol{margin:0;padding:0;list-style:none}
      out of the frame, crowd still readable underneath him */
   .card.has-pop .pop{inset-block-start:-20%;height:86%}
   .feat-row.strip{padding-block-start:34px}
+}
+
+@media (max-width:760px){
+  /* the label does the explaining here, so the section lede stands down */
+  #archive .sec-head .lede{display:none}
+  .filters-label{gap:8px;margin-block-end:9px}
+  .filters-label b{font-size:.875rem}
+  .filters-label .mono{font-size:.5625rem}
 }
