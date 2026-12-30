@@ -1,503 +1,272 @@
 /* =====================================================================
-   OSAMA ANWAR — behaviour
-   No dependencies. Everything lazy. Nothing decorative that costs frames.
+   OSAMA ANWAR — الصفحة الرئيسية
+   بلا مكتبات. المحتوى والترتيب كله في data.js
    ===================================================================== */
 (() => {
 'use strict';
 
-const $  = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const RTL = getComputedStyle(document.documentElement).direction === 'rtl';
+const $ = (s, r = document) => r.querySelector(s);
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const pad2 = n => String(n).padStart(2, '0');
-const catName = id => (CATS.find(c => c.id === id) || {}).ar || '';
+const phone = () => innerWidth <= 640;
+const work = slug => WORK.find(w => w.slug === slug);
+const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
 
-/* Some embedded/webview contexts never deliver IntersectionObserver callbacks.
-   Nothing on this page may depend on them to become visible, so we watch for a
-   first callback and, if none arrives, fall back to showing everything. */
-let ioAlive = false, ioDead = false;
-const ioPing = () => { ioAlive = true; };
+/* يستدعي cb(ظاهر؟) كلما دخل العنصر الشاشة أو خرج منها */
+const watch = (el, cb) => new IntersectionObserver(es => cb(es[es.length - 1].isIntersecting)).observe(el);
 
-/* ═══════════════ nav ═══════════════ */
-const nav = $('#nav');
-const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-$('#toTop').addEventListener('click', () =>
-  scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }));
-
-/* sticky WhatsApp: appears once the hero is behind you, steps aside at the contact block */
-{
-  const fab = $('#waFab');
-  const sync = () => {
-    const past = scrollY > innerHeight * 0.75;
-    const c = $('#contact').getBoundingClientRect();
-    const atContact = c.top < innerHeight * 0.9;
-    fab.classList.toggle('show', past && !atContact && viewerClosed());
-  };
-  addEventListener('scroll', sync, { passive: true });
-  addEventListener('resize', sync, { passive: true });
-  window.__syncFab = sync;
-  setTimeout(sync, 300);
-}
-function viewerClosed() { const v = $('#viewer'); return !v || v.hidden; }
-
-/* ═══════════════ hero reel timecode ═══════════════ */
-{
-  const reel = $('#reel'), vid = $('#reelVid'), tc = $('#reelTc');
-  const show = () => reel.classList.add('ready');
-  vid.addEventListener('playing', show, { once: true });
-  vid.addEventListener('loadeddata', show, { once: true });
-
-  let raf = 0;
-  const tick = () => {
-    const t = vid.currentTime;
-    tc.textContent =
-      `${pad2((t / 3600) | 0)}:${pad2(((t / 60) | 0) % 60)}:${pad2((t | 0) % 60)}:${pad2(((t % 1) * 25) | 0)}`;
-    raf = requestAnimationFrame(tick);
-  };
-  const start = () => { vid.play().catch(() => {}); if (!raf) raf = requestAnimationFrame(tick); };
-  start();
-  // pause the reel (and its readout) once it scrolls away
-  new IntersectionObserver(([e]) => {
-    ioPing();
-    if (e.isIntersecting) start();
-    else { vid.pause(); cancelAnimationFrame(raf); raf = 0; }
-  }, { threshold: 0.05 }).observe(reel);
-}
-
-/* ═══════════════ cards ═══════════════ */
-const DIMS = { v: [640, 1138], h: [1120, 630] };
-
-function cardHTML(p, n, small) {
-  const [w, h] = DIMS[p.orient];
-  // a few pieces carry a cut-out that steps out of the frame
-  const pop = (p.pop && !small)
-    ? `<img class="pop" src="assets/cutouts/${p.pop}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
-    : '';
-  return `
-  <a class="card${small ? ' sm' : ''}${pop ? ' has-pop' : ''} rv" href="#/${p.slug}"
-     data-slug="${p.slug}" data-orient="${p.orient}">
-    <div class="frame">
-      <div class="media">
-        <img src="assets/posters/${p.slug}.jpg" alt="${p.title} — ${p.client}"
-             width="${w}" height="${h}" loading="lazy" decoding="async">
-        <video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"
-               data-src="assets/preview/${p.slug}.mp4"></video>
-        ${small ? '' : `<span class="idx">${pad2(n)}</span>`}
-        <span class="cue">مشاهدة</span>
-      </div>
-      ${pop}
-    </div>
-    <div class="body">
-      <div class="kicker"><span>${catName(p.cat)}</span><span class="dot"></span><span>${p.client}</span></div>
-      <h3>${p.title}</h3>
-      <p class="line">${p.line}</p>
-    </div>
-  </a>`;
-}
-
-/* ═══════════════ featured ═══════════════ */
-{
-  const picks = WORK.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
-
-  /* Rows group by orientation so every card in a row is the same height:
-     wide films two-up, vertical films as one even strip. */
-  const wide = picks.filter(p => p.orient === 'h');
-  const tall = picks.filter(p => p.orient === 'v');
-  const rows = [];
-  for (let i = 0; i < wide.length; i += 2) rows.push({ kind: 'pair', items: wide.slice(i, i + 2) });
-  if (tall.length) rows.push({ kind: 'strip', items: tall });
-
-  let n = 0;
-  $('#featured').innerHTML = rows.map(row => {
-    const cells = row.items.map(p =>
-      cardHTML(p, ++n, false).replace('class="card', `class="${p.orient === 'h' ? 'big' : 'tall'} card`)
-    );
-    return `<div class="feat-row ${row.kind}">${cells.join('')}</div>`;
-  }).join('');
-}
-
-/* ═══════════════ archive ═══════════════ */
-/* phones open the archive with fewer cards — the button reveals the rest */
-const pageStep = () => (matchMedia('(max-width:760px)').matches ? 4 : 9);
-let activeCat = 'all', shown = pageStep();
-
-/* In "الكل" the archive leads with social, events and real estate — the
-   categories the client wants a visitor to meet first. */
-const CAT_RANK = Object.fromEntries(CATS.filter(c => c.id !== 'all').map((c, i) => [c.id, i]));
-
-function visible() {
-  if (activeCat !== 'all') return WORK.filter(p => p.cat === activeCat);
-  return WORK.map((p, i) => [p, i])
-    .sort((a, b) => (CAT_RANK[a[0].cat] - CAT_RANK[b[0].cat]) || (a[1] - b[1]))
-    .map(pair => pair[0]);
-}
-
-{
-  const el = $('#allCount');
-  if (el) el.textContent = `All work · ${WORK.length}`;
-}
-
-function renderFilters() {
-  $('#filters').innerHTML = CATS.map(c => {
-    const n = c.id === 'all' ? WORK.length : WORK.filter(p => p.cat === c.id).length;
-    return `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === activeCat}">
-      ${c.ar}<i>${n}</i></button>`;
-  }).join('');
-}
-
-function renderGrid() {
-  const list = visible();
-  const slice = list.slice(0, shown);
-  $('#grid').innerHTML = slice.length
-    ? slice.map((p, i) => cardHTML(p, i + 1, true)).join('')
-    : '';
-  $('#grid').classList.toggle('is-empty', !slice.length);
-
-  const rest = list.length - slice.length;
-  $('#more').innerHTML = rest > 0
-    ? `<button type="button" id="moreBtn">عرض كل الأعمال <i>+${rest}</i></button>`
-    : '';
-
-  wireCards($('#grid'));
-  revealAll($('#grid'));
-}
-
-$('#filters').addEventListener('click', e => {
-  const b = e.target.closest('button[data-cat]');
-  if (!b) return;
-  activeCat = b.dataset.cat;
-  shown = pageStep();
-  $$('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  renderGrid();
-});
-
-$('#more').addEventListener('click', e => {
-  if (!e.target.closest('#moreBtn')) return;
-  shown = visible().length;
-  renderGrid();
-});
-
-/* ═══════════════ preview playback ═══════════════ */
-/* Sources attach only near the viewport; on touch only one plays at a time. */
-const loadIO = new IntersectionObserver(entries => {
-  ioPing();
-  for (const e of entries) {
-    if (!e.isIntersecting) continue;
-    const v = $('video', e.target);
-    if (v && !v.src && v.dataset.src) v.src = v.dataset.src;
-    loadIO.unobserve(e.target);
-  }
-}, { rootMargin: '250px' });
-
-let touchPlaying = null;
-const playIO = new IntersectionObserver(entries => {
-  ioPing();
-  for (const e of entries) {
-    const card = e.target, v = $('video', card);
-    if (!v) continue;
-    if (e.isIntersecting && e.intersectionRatio > 0.62) {
-      if (touchPlaying && touchPlaying !== card) stop(touchPlaying);
-      touchPlaying = card;
-      play(card, v);
-    } else if (card === touchPlaying) {
-      stop(card); touchPlaying = null;
-    }
-  }
-}, { threshold: [0, 0.62, 0.9] });
-
-function play(card, v) {
-  if (!v.src && v.dataset.src) v.src = v.dataset.src;
-  v.play().then(() => card.classList.add('playing')).catch(() => {});
-}
-function stop(card) {
-  const v = $('video', card);
-  if (!v) return;
-  v.pause(); v.currentTime = 0; card.classList.remove('playing');
-}
-
-function wireCards(root = document) {
-  $$('.card', root).forEach(card => {
-    if (card.dataset.wired) return;
-    card.dataset.wired = '1';
-    loadIO.observe(card);
-
-    if (HOVER) {
-      const v = $('video', card);
-      card.addEventListener('pointerenter', () => play(card, v));
-      card.addEventListener('pointerleave', () => stop(card));
-      card.addEventListener('focus', () => play(card, v));
-      card.addEventListener('blur', () => stop(card));
-    } else if (!CALM) {
-      playIO.observe(card);
-    }
-
-    card.addEventListener('click', e => {
-      e.preventDefault();
-      openWork(card.dataset.slug, true);
-    });
+/* حلقة حركة واحدة لكل الأقسام */
+const loops = [];
+if (!CALM) {
+  let last = performance.now();
+  requestAnimationFrame(function tick(now) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    for (const f of loops) f(dt);
+    requestAnimationFrame(tick);
   });
 }
 
-/* ═══════════════ the grade ═══════════════ */
+/* ═══════════════ الواجهة ═══════════════ */
 {
-  const cmp = $('#cmp'), before = $('#cmpBefore'), after = $('#cmpAfter');
-  const tabs = $('#gTabs'), note = $('#gNote');
-  let active = 0;
-
-  tabs.innerHTML = GRADES.map((g, i) => `
-    <button type="button" role="tab" data-i="${i}" aria-selected="${i === 0}">
-      <span class="n">${pad2(i + 1)}</span><span class="t">${g.label}</span>
-    </button>`).join('');
-
-  function select(i) {
-    active = i;
-    const g = GRADES[i];
-    before.src = `assets/color/${g.id}-before.jpg`;
-    after.src  = `assets/color/${g.id}-after.jpg`;
-    before.alt = `${g.label} — قبل الدرجة اللونية`;
-    after.alt  = `${g.label} — بعد الدرجة اللونية`;
-    note.textContent = g.note;
-    $$('button', tabs).forEach((b, k) => b.setAttribute('aria-selected', k === i));
-    setX(50);
-  }
-
-  function setX(pct) {
-    pct = Math.min(100, Math.max(0, pct));
-    cmp.style.setProperty('--x', pct + '%');
-    cmp.setAttribute('aria-valuenow', Math.round(pct));
-  }
-
-  function fromEvent(ev) {
-    const r = cmp.getBoundingClientRect();
-    const x = ev.clientX;
-    setX(RTL ? (r.right - x) / r.width * 100 : (x - r.left) / r.width * 100);
-  }
-
-  let dragging = false;
-  // images are natively draggable — that hijacks the pointer stream, so kill it
-  cmp.addEventListener('dragstart', e => e.preventDefault());
-  $$('img', cmp).forEach(im => { im.draggable = false; });
-
-  cmp.addEventListener('pointerdown', e => {
-    dragging = true;
-    try { cmp.setPointerCapture(e.pointerId); } catch (_) {}
-    fromEvent(e);
-    e.preventDefault();
-  });
-  cmp.addEventListener('pointermove', e => { if (dragging) { fromEvent(e); e.preventDefault(); } });
-  const release = () => { dragging = false; };
-  cmp.addEventListener('pointerup', release);
-  cmp.addEventListener('pointercancel', release);
-  cmp.addEventListener('lostpointercapture', release);
-  addEventListener('pointerup', release);          // safety net if capture is lost
-  addEventListener('pointermove', e => { if (dragging) fromEvent(e); });
-  cmp.addEventListener('keydown', e => {
-    const cur = parseFloat(cmp.style.getPropertyValue('--x')) || 50;
-    const step = e.shiftKey ? 10 : 3;
-    if (e.key === 'ArrowLeft')  { setX(RTL ? cur + step : cur - step); e.preventDefault(); }
-    if (e.key === 'ArrowRight') { setX(RTL ? cur - step : cur + step); e.preventDefault(); }
-    if (e.key === 'Home') { setX(0);   e.preventDefault(); }
-    if (e.key === 'End')  { setX(100); e.preventDefault(); }
-  });
-
-  tabs.addEventListener('click', e => {
-    const b = e.target.closest('button[data-i]');
-    if (b) select(+b.dataset.i);
-  });
-
-  select(0);
-
-  /* one gentle sweep the first time it comes into view, so the handle reads as draggable */
-  if (!CALM) {
-    let hinted = false;
-    const hint = () => {
-      if (hinted) return; hinted = true;
-      const seq = [[62, 260], [34, 620], [50, 980]];
-      seq.forEach(([v, t]) => setTimeout(() => { if (!dragging) { cmp.classList.add('easing'); setX(v); } }, t));
-      setTimeout(() => cmp.classList.remove('easing'), 1600);
-    };
-    const hio = new IntersectionObserver(es => { ioPing(); if (es[0].isIntersecting) { hint(); hio.disconnect(); } },
-      { threshold: 0.45 });
-    hio.observe(cmp);
-    setTimeout(hint, 4000); // fires anyway if observers are dead
+  const vids = [...document.querySelectorAll('.panels video')];
+  if (CALM) vids.forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+  else {
+    let on = true;
+    const sync = () => vids.forEach(v => (on && !document.hidden) ? play(v) : v.pause());
+    watch($('.screen'), v => { on = v; sync(); });
+    document.addEventListener('visibilitychange', sync);
+    // وضع توفير الطاقة في iOS يمنع التشغيل حتى أول لمسة
+    addEventListener('pointerdown', sync, { once: true, passive: true });
   }
 }
 
-/* ═══════════════ process nodes ═══════════════ */
-{
-  const STEPS = [
-    ['كونسبت',  'ما الذي يجب أن يقوله العمل، ولمن.'],
-    ['إخراج',   'أسلوب التصوير، اللقطات، وقيادة الفريق.'],
-    ['إنتاج',   'تصوير، أو بناء المشهد كاملًا بالذكاء الاصطناعي.'],
-    ['مونتاج',  'الإيقاع، الحذف، وترتيب المعنى.'],
-    ['ألوان',   'تصحيح ثم درجة تجمع اللقطات في فيلم واحد.'],
-    ['تسليم',   'مقاسات المنصّات، والملف النهائي جاهزًا للنشر.'],
-  ];
-  $('#nodes').innerHTML = STEPS.map(([t, d], i) => `
-    <article class="node">
-      <span class="n">N${pad2(i + 1)}</span>
-      <h4>${t}</h4>
-      <p>${d}</p>
-      ${i < STEPS.length - 1 ? '<span class="wire" aria-hidden="true"></span>' : ''}
-    </article>`).join('');
+/* ═══════════════ مشغل الفيديو ═══════════════ */
+const box = $('#lightbox'), boxVid = $('video', box);
+let lastFocus = null;
+function openVideo(slug) {
+  const w = work(slug); if (!w) return;
+  lastFocus = document.activeElement;
+  boxVid.poster = `assets/posters/${slug}.jpg`;
+  boxVid.src = `assets/video/${slug}.mp4`;
+  $('b', box).textContent = w.title;
+  $('figcaption span', box).textContent = `${w.client} · ${w.tag}`;
+  box.classList.toggle('wide', w.orient === 'h');
+  box.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('main').inert = true;
+  syncStage();
+  $('.close', box).focus({ preventScroll: true });
+  boxVid.muted = false;
+  play(boxVid);
 }
-
-/* ═══════════════ viewer ═══════════════ */
-const viewer = $('#viewer'), vBody = $('#vBody'), vCount = $('#vCount');
-let order = [], cursor = -1, lastFocus = null;
-
-function metaRow(label, value, ltr) {
-  return `<div><dt>${label}</dt><dd${ltr ? ' class="ltr"' : ''}>${value}</dd></div>`;
-}
-
-function viewerHTML(p) {
-  const cols = p.orient === 'h';
-  const caseBits = [];
-  if (p.idea) caseBits.push(`<section><h3>الفكرة</h3><p>${p.idea}</p></section>`);
-  if (p.exec) caseBits.push(`<section><h3>التنفيذ</h3><p>${p.exec}</p></section>`);
-
-  const info = `
-    <div class="v-info">
-      <p class="eyebrow"><span class="mono">${catName(p.cat)} · ${p.year}</span></p>
-      <h2>${p.title}</h2>
-      <p class="line">${p.line}</p>
-      <div class="${cols ? 'v-cols' : ''}">
-        <div class="v-case">${caseBits.join('')}</div>
-        <div style="display:flex;flex-direction:column;gap:20px">
-          <dl class="v-meta">
-            ${metaRow('العميل', p.client)}
-            ${metaRow('النوع', p.tag)}
-            ${metaRow('المدة', p.dur, true)}
-            ${metaRow('السنة', p.year, true)}
-          </dl>
-          <div class="v-craft">${p.craft.map(c => `<span>${c}</span>`).join('')}</div>
-        </div>
-      </div>
-    </div>`;
-
-  return `
-    <div class="v-stage cut">
-      <video controls playsinline preload="metadata"
-             poster="assets/posters/${p.slug}.jpg" src="assets/video/${p.slug}.mp4"></video>
-    </div>
-    ${info}`;
-}
-
-function paint(slug, cut) {
-  const p = WORK.find(x => x.slug === slug);
-  if (!p) return;
-  const old = $('video', vBody); if (old) { old.pause(); old.removeAttribute('src'); old.load(); }
-  order = visible().some(x => x.slug === slug) ? visible() : WORK;
-  cursor = order.findIndex(x => x.slug === slug);
-
-  viewer.dataset.orient = p.orient;
-  vBody.innerHTML = viewerHTML(p);
-  vCount.textContent = `${pad2(cursor + 1)} / ${pad2(order.length)}`;
-  $('#vPrev').disabled = cursor <= 0;
-  $('#vNext').disabled = cursor >= order.length - 1;
-  vBody.scrollTop = 0;
-  if (!cut) $('.v-stage', vBody).classList.remove('cut');
-  viewer.setAttribute('aria-label', `${p.title} — ${p.client}`);
-}
-
-function openWork(slug, push) {
-  if (!WORK.some(x => x.slug === slug)) return;
-  if (push) history.pushState({ slug }, '', '#/' + slug);
-  if (viewer.hidden) {
-    lastFocus = document.activeElement;
-    viewer.hidden = false;
-    document.body.classList.add('locked');
-    void viewer.offsetHeight;              // flush layout so the transition has a start value
-    viewer.classList.add('open');          // never deferred to rAF — it can be throttled
-    if (window.__syncFab) window.__syncFab();
-  }
-  paint(slug, true);
-  $('#vClose').focus({ preventScroll: true });
-}
-
-function closeWork(pop) {
-  if (viewer.hidden) return;
-  const v = $('video', vBody); if (v) v.pause();
-  viewer.classList.remove('open');
-  document.body.classList.remove('locked');
-  setTimeout(() => {
-    if (!viewer.classList.contains('open')) { viewer.hidden = true; vBody.innerHTML = ''; }
-  }, 200);
-  if (!pop) history.pushState('', '', location.pathname + location.search);
+function closeVideo() {
+  if (box.hidden) return;
+  boxVid.pause(); boxVid.removeAttribute('src'); boxVid.load();
+  box.hidden = true;
+  document.body.style.overflow = '';
+  $('main').inert = false;
+  syncStage();
   if (lastFocus) lastFocus.focus({ preventScroll: true });
-  if (window.__syncFab) setTimeout(window.__syncFab, 220);
 }
+$('.close', box).addEventListener('click', closeVideo);
+box.addEventListener('click', e => { if (e.target === box) closeVideo(); });
 
-function step(dir) {
-  const next = order[cursor + dir];
-  if (!next) return;
-  history.pushState({ slug: next.slug }, '', '#/' + next.slug);
-  const stage = $('.v-stage', vBody);
-  if (stage && !CALM) {
-    stage.classList.remove('cut');
-    void stage.offsetWidth;
+/* ═══════════════ عجلة اللوجوهات ═══════════════ */
+{
+  const wheel = $('#wheel'), rotor = $('.rotor', wheel);
+  // نكرّر القائمة حتى تمتلئ الدائرة مهما كان عدد العملاء
+  const list = []; while (list.length < 18) list.push(...CLIENTS);
+  const STEP = 360 / list.length;
+  rotor.innerHTML = list.map((c, i) => `<a class="logo" href="#works" ${i >= CLIENTS.length ? 'aria-hidden="true" tabindex="-1"' : ''}>
+    <img src="assets/logos/${c.file}.webp" alt="${c.name}" decoding="sync" draggable="false"></a>`).join('');
+  const items = [...rotor.children];
+
+  let R = 1000;
+  function layout() {
+    const vw = document.documentElement.clientWidth, w = items[0].offsetWidth || 100;
+    const peek = Math.max(56, Math.min(vw * 0.09, 100));
+    const dip = Math.min(vw * 0.18, 260);
+    R = Math.max((vw * vw / 4 + dip * dip) / (2 * dip), list.length * w * 1.45 / (2 * Math.PI));
+    const drop = R - Math.sqrt(Math.max(R * R - vw * vw / 4, 0));
+    wheel.style.height = Math.round(peek + drop + w * 0.4 + 14) + 'px';
+    rotor.style.top = R + peek + 'px';
+    items.forEach((it, i) => { it.style.transform = `rotate(${i * STEP}deg) translateY(${-R}px)`; });
   }
-  paint(next.slug, true);
-}
+  layout(); addEventListener('resize', layout);
 
-$('#vClose').addEventListener('click', () => closeWork(false));
-$('#vPrev').addEventListener('click', () => step(-1));
-$('#vNext').addEventListener('click', () => step(1));
+  let angle = 0, speed = -5, target = -5, on = true;
+  watch(wheel, v => { on = v; });
+  wheel.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.logo')) target = 0; });
+  wheel.addEventListener('pointerout', () => { target = -5; });
 
-addEventListener('keydown', e => {
-  if (viewer.hidden) return;
-  if (e.key === 'Escape') closeWork(false);
-  if (e.key === 'ArrowLeft')  step(RTL ? -1 : 1);
-  if (e.key === 'ArrowRight') step(RTL ? 1 : -1);
-});
+  /* السحب بالماوس أو باللمس: العجلة تتبع الإصبع، وبعد الإفلات تهدأ وترجع لسرعتها */
+  let drag = null, moved = false;
+  const turn = () => { rotor.style.transform = `rotate(${angle}deg)`; };
+  wheel.addEventListener('dragstart', e => e.preventDefault());
+  wheel.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    drag = { start: e.clientX, last: e.clientX, t: e.timeStamp }; moved = false;
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!moved && Math.abs(e.clientX - drag.start) > 8) { moved = true; speed = 0; wheel.classList.add('dragging'); }
+    if (!moved) return;
+    const deg = (e.clientX - drag.last) / R * 180 / Math.PI;
+    speed = speed * 0.6 + deg / Math.max(e.timeStamp - drag.t, 1) * 1000 * 0.4;
+    drag.last = e.clientX; drag.t = e.timeStamp;
+    angle = (angle + deg) % 360; turn();
+  });
+  const end = e => {
+    if (!drag) return;
+    if (moved) speed = e.timeStamp - drag.t > 80 ? 0 : Math.max(-120, Math.min(120, speed));
+    drag = null; wheel.classList.remove('dragging');
+    setTimeout(() => { moved = false; }, 0);
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  wheel.addEventListener('click', e => { if (moved) e.preventDefault(); }, true);
 
-addEventListener('popstate', () => {
-  const m = location.hash.match(/^#\/(.+)$/);
-  if (m) openWork(decodeURIComponent(m[1]), false);
-  else closeWork(true);
-});
-
-/* ═══════════════ reveal ═══════════════ */
-const revealIO = CALM ? null : new IntersectionObserver(entries => {
-  ioPing();
-  for (const e of entries) {
-    if (!e.isIntersecting) continue;
-    e.target.classList.add('in');
-    revealIO.unobserve(e.target);
-  }
-}, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-
-function revealAll(root = document) {
-  $$('.rv', root).forEach((el, i) => {
-    if (el.dataset.rv) return;
-    el.dataset.rv = '1';
-    if (!revealIO || ioDead) { el.classList.add('in'); return; }
-    el.style.transitionDelay = Math.min(i, 5) * 55 + 'ms';
-    revealIO.observe(el);
+  loops.push(dt => {
+    if (!on || (drag && moved)) return;
+    speed += (target - speed) * Math.min(1, dt * (Math.abs(speed) > 8 ? 3 : 5));
+    angle = (angle + speed * dt) % 360; turn();
   });
 }
 
-/* If no observer has reported in by now, assume they never will. */
-setTimeout(() => {
-  if (ioAlive) return;
-  ioDead = true;
-  $$('.rv').forEach(el => { el.style.transitionDelay = '0ms'; el.classList.add('in'); });
-  $$('.card video').forEach(v => { if (!v.src && v.dataset.src) v.src = v.dataset.src; });
-}, 1400);
+/* ═══════════════ كاروسيل الأعمال ═══════════════ */
+const stage = $('#stage'), N = REELS.length;
+let current = 0, cardW = 280, stageOn = false, swiped = false, settle = 0;
+const cards = REELS.map(slug => {
+  const w = work(slug), el = document.createElement('button');
+  el.className = w.fit ? 'reel fit' : 'reel'; el.type = 'button';
+  el.setAttribute('aria-label', `تشغيل ${w.title} — ${w.client}`);
+  el.innerHTML = `<span><video muted loop playsinline preload="none" tabindex="-1" poster="assets/posters/${slug}.jpg" data-src="assets/preview/${slug}.mp4"></video></span>`;
+  el.addEventListener('click', () => { if (!swiped) openVideo(slug); });
+  stage.append(el);
+  return el;
+});
+const dist = i => { const d = (i - current + N) % N; return d > N / 2 ? d - N : d; };
+const reach = () => Math.ceil((innerWidth / 2) / (cardW * 0.55)) + 1;
 
-/* ═══════════════ init — runs last so every observer exists ═══════════════ */
-renderFilters();
-renderGrid();   // wires + reveals its own cards
-wireCards();    // featured cards
-revealAll();
+function render() {
+  const max = reach();
+  cards.forEach((c, i) => {
+    const d = dist(i), a = Math.abs(d), off = a > max;
+    c.style.zIndex = 60 - a;
+    c.style.opacity = off ? 0 : 1;
+    c.style.pointerEvents = off ? 'none' : 'auto';
+    c.tabIndex = d === 0 ? 0 : -1;
+    c.style.transform = `translateY(-50%) translateX(${d * cardW * 0.55}px) scale(${0.9 ** a}) rotateY(${d ? (d > 0 ? -13 : 13) : 0}deg)`;
+  });
+}
+/* المعاينات تعمل فقط والقسم ظاهر، وللبطاقات التي على الشاشة */
+function syncStage() {
+  const max = reach();
+  cards.forEach((c, i) => {
+    const v = $('video', c);
+    if (!CALM && stageOn && box.hidden && !document.hidden && Math.abs(dist(i)) <= max) {
+      if (!v.src) v.src = v.dataset.src;
+      if (v.paused) play(v);
+    } else if (!v.paused) v.pause();
+  });
+}
+function go(dir) {
+  current = (current + dir + N) % N;
+  render(); clearTimeout(settle); settle = setTimeout(syncStage, 260);
+}
+function layoutStage() {
+  const h = stage.clientHeight * 0.86 * 9 / 16;
+  cardW = Math.max(phone() ? 120 : 160, Math.min(h, innerWidth * (phone() ? 0.42 : 0.62), 330));
+  stage.style.setProperty('--card-w', cardW + 'px');
+  render(); syncStage();
+}
+$('#nextBtn').addEventListener('click', () => go(1));
+$('#prevBtn').addEventListener('click', () => go(-1));
+layoutStage(); addEventListener('resize', layoutStage);
+watch(stage, v => { stageOn = v; syncStage(); });
+document.addEventListener('visibilitychange', syncStage);
 
-{ /* deep link */
-  const m = location.hash.match(/^#\/(.+)$/);
-  if (m) openWork(decodeURIComponent(m[1]), false);
+let startX = null;
+stage.addEventListener('pointerdown', e => { startX = e.clientX; });
+addEventListener('pointerup', e => {
+  if (startX === null) return;
+  const dx = e.clientX - startX; startX = null;
+  if (Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); setTimeout(() => { swiped = false; }, 100); }
+});
+addEventListener('pointercancel', () => { startX = null; });
+addEventListener('keydown', e => {
+  if (!box.hidden) { if (e.key === 'Escape') closeVideo(); return; }
+  if (!stageOn) return;
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+
+/* ═══════════════ شريط الإنتاجات ═══════════════ */
+function marquee(track, cardHTML, speed) {
+  const strip = track.parentElement;
+  track.innerHTML = `<div class="set">${cardHTML}</div><div class="set" aria-hidden="true">${cardHTML}</div>`;
+  track.lastElementChild.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
+  if (CALM) { strip.classList.add('still'); return; }
+
+  let x = 0, loop = 0, hover = false, on = false, drag = null, moved = false;
+  // نقيس بأحجام البطاقات الثابتة، لا أثناء توسّعها
+  const measure = () => { if (!hover) loop = track.firstElementChild.offsetWidth; };
+  const draw = () => { if (loop) { x = ((x % loop) - loop) % loop; track.style.transform = `translateX(${x}px)`; } };
+  measure(); addEventListener('resize', measure); addEventListener('load', measure);
+  watch(strip, v => { on = v; });
+
+  track.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest('.card')) hover = true; });
+  track.addEventListener('pointerleave', () => { hover = false; });
+  track.addEventListener('focusin', () => { hover = true; });
+  track.addEventListener('focusout', () => { hover = false; });
+
+  /* السحب بالماوس أو باللمس، مع انزلاق خفيف بعد الإفلات */
+  let v = 0;
+  strip.addEventListener('dragstart', e => e.preventDefault());
+  strip.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    drag = { start: e.clientX, last: e.clientX, t: e.timeStamp }; moved = false; v = 0;
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!moved && Math.abs(e.clientX - drag.start) > 8) { moved = true; strip.classList.add('dragging'); }
+    if (!moved) return;
+    const dx = e.clientX - drag.last, ms = Math.max(e.timeStamp - drag.t, 1);
+    v = v * 0.6 + (dx / ms * 1000) * 0.4;
+    drag.last = e.clientX; drag.t = e.timeStamp;
+    x += dx; draw();
+  });
+  const end = e => {
+    if (!drag) return;
+    if (e.timeStamp - drag.t > 80) v = 0;      // توقّف قبل الإفلات: بلا انزلاق
+    v = Math.max(-2500, Math.min(2500, v));
+    drag = null; strip.classList.remove('dragging');
+    setTimeout(() => { moved = false; }, 0);   // بعد حدث click مباشرة
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  // السحب لا يفتح الفيلم، والضغطة العادية تفتحه
+  strip.addEventListener('click', e => { if (moved) e.preventDefault(); }, true);
+
+  loops.push(dt => {
+    if (drag || !loop) return;
+    if (Math.abs(v) > 12) { x += v * dt; v *= Math.exp(-4 * dt); draw(); return; }
+    if (hover || !on) return;
+    x -= speed() * dt; draw();
+  });
 }
 
+marquee($('#prodTrack'), PRODUCTIONS.map(slug => {
+  const w = work(slug);
+  return `<a class="card cover" href="project.html?p=${slug}" draggable="false">
+    <img src="assets/covers/${slug}.webp" alt="" width="800" height="1132" decoding="async" draggable="false">
+    <span class="cap"><small>${w.client}</small><b>${w.title}</b></span></a>`;
+}).join(''), () => 55);
+
+/* زر الواتساب العائم يختفي عند الختام لأن الزر الكبير موجود هناك */
+watch($('.final-foot'), v => $('.wa').classList.toggle('away', v));
+
+/* روابط قديمة بصيغة #/slug ما زالت تعمل */
+{
+  const m = location.hash.match(/^#\/([\w-]+)$/);
+  if (m && PRODUCTIONS.includes(m[1])) location.replace('project.html?p=' + m[1]);
+  else if (m) openVideo(m[1]);
+}
 })();

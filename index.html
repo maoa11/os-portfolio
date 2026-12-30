@@ -4,228 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أسامة أنور — أستلم فكرة، أُسلّم فيلمًا</title>
-<meta name="description" content="أسامة أنور — صناعة فيديو من الكونسبت إلى الدرجة اللونية النهائية. إعلانات، أفلام علامات، عقار، فعاليات، وإنتاج بالذكاء الاصطناعي.">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="أسامة أنور — صناعة فيديو من الكونسبت إلى الدرجة اللونية النهائية. إعلانات، أفلام علامات، فعاليات، وإنتاج بالذكاء الاصطناعي.">
+<meta name="theme-color" content="#fafaf7">
 <meta property="og:type" content="website">
 <meta property="og:title" content="أسامة أنور — أستلم فكرة، أُسلّم فيلمًا">
 <meta property="og:description" content="صناعة فيديو من الكونسبت إلى الدرجة اللونية النهائية.">
-<meta property="og:image" content="assets/posters/reel.jpg">
+<meta property="og:url" content="https://maoa11.github.io/os-portfolio/">
+<meta property="og:image" content="https://maoa11.github.io/os-portfolio/assets/posters/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23141414%22/%3E%3Ctext x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2219%22 font-style=%22italic%22 fill=%22%238a7847%22%3EO%3C/text%3E%3C/svg%3E
-
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/thmanyahsans-Regular.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/thmanyahserifdisplay-Medium.woff2" crossorigin>
-<link rel="preload" as="image" href="assets/posters/reel.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23141414%22/%3E%3Ctext x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2219%22 font-style=%22italic%22 fill=%22%238a7847%22%3EO%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/thmanyahserifdisplay-Bold.woff2" crossorigin>
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
+<main>
 
-<!-- ══════════════════ NAV ══════════════════ -->
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="أسامة أنور — الرئيسية">
-      <b>أسامة أنور</b>
-      <span class="en">Osama Anwar</span>
+<!-- الواجهة: ثلاثة فيديوهات طولية بين شريطين -->
+<section class="frame" aria-label="الواجهة">
+  <header class="bar bar-top"><span>OSAMA ANWAR</span></header>
+  <div class="screen">
+    <div class="panels">
+      <div><video src="assets/hero/1.mp4" poster="assets/hero/1.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+      <div><video src="assets/hero/2.mp4" poster="assets/hero/2.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+      <div><video src="assets/hero/3.mp4" poster="assets/hero/3.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+    </div>
+    <div class="title">
+      <h1>أسامة أنور</h1>
+      <p>VIDEO EDITOR</p>
+    </div>
+  </div>
+  <div class="bar bar-bottom" aria-hidden="true"></div>
+</section>
+
+<section class="clients" id="clients">
+  <div class="head">
+    <p class="eyebrow">CLIENTS</p>
+    <h2>عملاء اشتغلت معهم</h2>
+  </div>
+  <div class="wheel" id="wheel"><div class="rotor"></div></div>
+</section>
+
+<section class="works" id="works">
+  <div class="head">
+    <p class="eyebrow">REELS</p>
+    <h2>أعمالي</h2>
+  </div>
+  <div class="stage" id="stage">
+    <button class="arrow left" id="prevBtn" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="arrow right" id="nextBtn" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</section>
+
+<section class="prod" id="prod">
+  <div class="head">
+    <p class="eyebrow">ON THE TIMELINE</p>
+    <h2>على التايم لاين</h2>
+  </div>
+  <div class="strip"><div class="track" id="prodTrack"></div></div>
+</section>
+
+<!-- الختام -->
+<section class="final" id="contact">
+  <p class="final-top">COMMERCIALS <i></i> BRAND FILMS <i></i> AI</p>
+  <h2><span>أستلم فكرة.</span><span class="b">أُسلّم فيلمًا.</span></h2>
+  <div class="final-foot">
+    <p class="final-meta"><b>OSAMA ANWAR</b><em>VIDEO EDITOR</em><span>JEDDAH · SAUDI ARABIA</span></p>
+    <a class="cta" href="https://wa.me/966572929651" target="_blank" rel="noopener">
+      <svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+      عندك فكرة؟ نبدأ <bdi dir="ltr">057 292 9651</bdi>
     </a>
-    <nav class="nav-links" aria-label="التنقل الرئيسي">
-      <a href="#work">الأعمال</a>
-      <a href="#grade" class="opt">اللون</a>
-      <a href="#process" class="opt">الطريقة</a>
-      <a class="pill" href="#contact">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.5 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.3.3c-.1.1-.2.3 0 .5.2.3.7 1.2 1.6 2 1.1.9 1.9 1.2 2.2 1.3.2.1.4.1.5-.1l.8-.9c.2-.2.3-.2.5-.1l2 1c.2.1.3.2.4.3 0 .1 0 .5-.2 1Z"/></svg>
-        تواصل
-      </a>
-    </nav>
-  </div>
-</header>
-
-<main id="top">
-
-<!-- ══════════════════ HERO ══════════════════ -->
-<section class="hero">
-  <div class="wrap">
-    <p class="eyebrow"><span class="mono">REEL 2026</span><span>·</span><span>جدة، السعودية</span></p>
-
-    <div class="hero-grid">
-      <h1>
-        <span class="l1">أستلم فكرة.</span>
-        <span class="l2">أُسلّم <em>فيلمًا</em>.</span>
-      </h1>
-
-      <div class="hero-side">
-        <p class="hero-sub">
-          لا يبدأ شغلي عند استلام اللقطات. يبدأ عند السؤال:
-          ما الذي يجب أن يشعر به المشاهد؟ ثم أبني الطريق إليه — كونسبت، تنفيذ، وصورة نهائية بلونها.
-        </p>
-        <ul class="caps">
-          <li>كونسبت</li><li>إخراج</li><li>إنتاج</li><li>مونتاج</li><li>ألوان</li><li>AI</li>
-        </ul>
-      </div>
-    </div>
-
-    <figure class="reel" id="reel">
-      <img class="rp" src="assets/posters/reel.jpg" alt="لقطات مختارة من أعمال أسامة أنور" width="1600" height="680">
-      <video id="reelVid" muted loop playsinline autoplay preload="metadata"
-             poster="assets/posters/reel.jpg" aria-label="ريل مختصر من الأعمال">
-        <source src="assets/reel-900.mp4" type="video/mp4" media="(max-width:760px)">
-        <source src="assets/reel-1600.mp4" type="video/mp4">
-      </video>
-      <figcaption class="hud">
-        <span class="tc"><i class="rec" aria-hidden="true"></i><span id="reelTc">00:00:00:00</span></span>
-        <span class="lbl">Selected · 2026</span>
-      </figcaption>
-    </figure>
-  </div>
-</section>
-
-<div class="wrap"><div class="rule"></div></div>
-
-<!-- ══════════════════ SELECTED WORK ══════════════════ -->
-<section class="sec" id="work">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <div class="txt">
-        <p class="eyebrow"><span class="mono">Selected work</span></p>
-        <h2 class="sec-title">أعمال مختارة</h2>
-      </div>
-      <p class="lede">ستة أعمال تختصر المدى: من فكرة إعلانية مبنية على استعارة واحدة، إلى فيلم مؤسسي بثلاث دقائق، إلى جولة معمارية بلا كلمة واحدة.</p>
-    </div>
-    <div class="feat" id="featured"></div>
-  </div>
-</section>
-
-<!-- ══════════════════ THE GRADE ══════════════════ -->
-<section class="sec grade" id="grade">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <div class="txt">
-        <p class="eyebrow"><span class="mono">The grade</span></p>
-        <h2 class="sec-title">الصورة تُبنى مرّتين</h2>
-      </div>
-      <p class="lede">مرة أمام الكاميرا، ومرة على طاولة اللون. اسحب الفاصل — الجهتان من نفس اللقطة، قبل الدرجة وبعدها.</p>
-    </div>
-
-    <div class="grade-grid rv">
-      <div class="cmp" id="cmp" role="slider" tabindex="0"
-           aria-label="مقارنة قبل وبعد الدرجة اللونية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-        <img class="before" id="cmpBefore" src="assets/color/c1-before.jpg" alt="اللقطة قبل الدرجة اللونية" width="1280" height="720">
-        <img class="after"  id="cmpAfter"  src="assets/color/c1-after.jpg"  alt="اللقطة بعد الدرجة اللونية" width="1280" height="720">
-        <span class="tag l">قبل</span>
-        <span class="tag r">بعد</span>
-        <span class="bar" aria-hidden="true"></span>
-        <span class="knob" aria-hidden="true"></span>
-      </div>
-
-      <div class="grade-side">
-        <div class="g-tabs" id="gTabs" role="tablist" aria-label="لقطات المقارنة"></div>
-        <p class="g-note" id="gNote"></p>
-        <div class="scope" aria-hidden="true">
-          <span class="w r"></span><span class="w g"></span><span class="w b"></span>
-          <p>Lift · Gamma · Gain<br>DaVinci Resolve</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ ARCHIVE ══════════════════ -->
-<section class="sec" id="archive">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <div class="txt">
-        <p class="eyebrow"><span class="mono" id="allCount">All work</span></p>
-        <h2 class="sec-title">الأرشيف</h2>
-      </div>
-      <p class="lede">اختر المجال الذي يهمّك.</p>
-    </div>
-
-    <p class="filters-label rv" id="filtersLabel">
-      <b>التصنيفات</b>
-      <span class="mono">Categories</span>
-    </p>
-    <div class="filters rv" id="filters" role="group" aria-labelledby="filtersLabel"></div>
-    <div class="grid" id="grid"></div>
-    <div class="more" id="more"></div>
-  </div>
-</section>
-
-<div class="wrap"><div class="rule"></div></div>
-
-<!-- ══════════════════ PROCESS ══════════════════ -->
-<section class="sec" id="process">
-  <div class="wrap">
-    <div class="proc-top rv">
-      <div class="col">
-        <p class="eyebrow" style="margin-block-end:18px"><span class="mono">The method</span></p>
-        <h2>لا أبدأ من التايم لاين.<br>أبدأ من السؤال.</h2>
-      </div>
-      <div class="col">
-        <p>أغلب المشاريع تصل إليّ ناقصة: لقطات بلا فكرة، أو فكرة بلا لقطات. في الحالتين، أول شغل هو تحديد ما الذي يجب أن يقوله العمل، ولمن، وفي أي ثانية بالضبط.</p>
-        <p>بعدها ينفتح الطريق: أكتب الكونسبت، أحدّد أسلوب التصوير وأقود الفريق، أو أبني المشهد كاملًا بالذكاء الاصطناعي حين يكون هذا أسرع وأدق. ثم المونتاج، ثم اللون — لأن اللون ليس فلترًا في النهاية، بل هو ما يجعل اللقطات المختلفة فيلمًا واحدًا.</p>
-      </div>
-    </div>
-
-    <div class="nodes rv" id="nodes"></div>
-  </div>
-</section>
-
-<!-- ══════════════════ CONTACT ══════════════════ -->
-<section class="sec contact" id="contact">
-  <div class="wrap">
-    <p class="eyebrow rv" style="margin-block-end:22px"><span class="mono">Let's build it</span></p>
-    <h2 class="rv">عندك فكرة؟<br>نبدأ من هناك.</h2>
-    <p class="sub rv">أرسل لي الفكرة كما هي — ولو سطرًا واحدًا. أرجع لك بتصوّر للتنفيذ.</p>
-
-    <div class="chans rv">
-      <a class="chan solo" href="https://wa.me/966572929651" target="_blank" rel="noopener">
-        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.5 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.3.3c-.1.1-.2.3 0 .5.2.3.7 1.2 1.6 2 1.1.9 1.9 1.2 2.2 1.3.2.1.4.1.5-.1l.8-.9c.2-.2.3-.2.5-.1l2 1c.2.1.3.2.4.3 0 .1 0 .5-.2 1Z"/></svg>
-        <span class="name">واتساب</span>
-        <span class="val">057 292 9651</span>
-        <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-      </a>
-    </div>
   </div>
 </section>
 
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <span class="mono">© 2026 Osama Anwar</span>
-    <button class="top" id="toTop">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="12" height="12" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-      للأعلى
-    </button>
-  </div>
-</footer>
-
-<!-- sticky one-tap contact, phones only -->
-<a class="wa" id="waFab" href="https://wa.me/966572929651" target="_blank" rel="noopener">
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.5 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.3.3c-.1.1-.2.3 0 .5.2.3.7 1.2 1.6 2 1.1.9 1.9 1.2 2.2 1.3.2.1.4.1.5-.1l.8-.9c.2-.2.3-.2.5-.1l2 1c.2.1.3.2.4.3 0 .1 0 .5-.2 1Z"/></svg>
-  تواصل معي
+<a class="wa" href="https://wa.me/966572929651" target="_blank" rel="noopener" aria-label="مراسلة أسامة أنور على واتساب">
+  <svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
 </a>
 
-<!-- ══════════════════ PROJECT VIEWER ══════════════════ -->
-<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="عرض العمل">
-  <div class="v-bar">
-    <button class="v-btn" id="vClose">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      إغلاق
-    </button>
-    <span class="mono" id="vCount">01 / 27</span>
-    <div class="grp">
-      <button class="v-btn" id="vPrev" aria-label="العمل السابق">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        السابق
-      </button>
-      <button class="v-btn" id="vNext" aria-label="العمل التالي">
-        التالي
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="v-body" id="vBody"></div>
+<!-- مشغل الفيديو: يفتح بالصوت -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="مشغل الفيديو" hidden>
+  <button class="close" aria-label="إغلاق">&times;</button>
+  <figure>
+    <video controls playsinline></video>
+    <figcaption><b></b><span></span></figcaption>
+  </figure>
 </div>
 
 <script src="assets/data.js"></script>
