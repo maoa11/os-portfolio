@@ -51,7 +51,7 @@ if (root.classList.contains('intro')) {
   const CUTS = [.12, .4, .65, .87, 1.06, 1.22, 1.36, 1.48, 1.58, 1.72, 1.8, 1.88];   // إيقاع يتسارع
   const COL = [0, 2, 1, 2, 0, 1, 0, 1, 2, 0, 1, 2];
   const GRADE = [2.05, 2.9], SPAN = 2.05;
-  const poster = i => i < INTRO.length ? `assets/posters/${INTRO[i]}.jpg` : `assets/hero/${COL[i] + 1}.jpg?v=5`;
+  const poster = i => i < INTRO.length ? `assets/posters/${INTRO[i]}.jpg` : `assets/hero/${COL[i] + 1}.jpg?v=6`;
   const make = (cls, parent, tag = 'div') => { const e = document.createElement(tag); e.className = cls; parent.append(e); return e; };
 
   const temp = panels.map(p => make('dark', p));
