@@ -42,86 +42,109 @@ const box = $('#lightbox'), boxVid = $('video', box);
   retry.push(sync);
 }
 
-/* ═══════════════ الافتتاحية: قصّ ← تلوين ← تسليم ═══════════════
-   الموقع «يتمنتج» أمام الزائر على الواجهة نفسها. INTRO في data.js يحدد اللقطات.
+/* ═══════════════ الافتتاحية: النفق ═══════════════
+   طيران داخل نفق جدرانه الأعمال، والموقع نفسه هو الضوء في آخره. صور الجدران من INTRO في data.js.
    تُتخطّى بأي لمسة، ولا تعمل عند الرجوع من صفحة مشروع أو مع تقليل الحركة. */
 const root = document.documentElement;
 if (root.classList.contains('intro')) {
-  const screen = $('.screen'), panels = [...document.querySelectorAll('.panels div')], h1 = $('.title h1');
-  const CUTS = [.12, .4, .65, .87, 1.06, 1.22, 1.36, 1.48, 1.58, 1.72, 1.8, 1.88];   // إيقاع يتسارع
-  const COL = [0, 2, 1, 2, 0, 1, 0, 1, 2, 0, 1, 2];
-  const GRADE = [2.05, 2.9], SPAN = 2.05;
-  const poster = i => i < INTRO.length ? `assets/posters/${INTRO[i]}.jpg` : `assets/hero/${COL[i] + 1}.jpg?v=6`;
-  const make = (cls, parent, tag = 'div') => { const e = document.createElement(tag); e.className = cls; parent.append(e); return e; };
+  const END = 4.1, LENS = 1.6;
+  const site = $('.frame'), h1 = $('.title h1'), sub = $('.title p');
+  const cv = document.createElement('canvas');
+  cv.className = 'tunnel'; cv.setAttribute('aria-hidden', 'true');
+  const asp = innerWidth / innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  document.body.append(cv);
+  scrollTo(0, 0);
 
-  const temp = panels.map(p => make('dark', p));
-  const raw = make('raw', screen), wipe = make('wipe', screen);
-  const dock = make('dock', document.body); dock.setAttribute('aria-hidden', 'true');
-  dock.innerHTML = '<div class="dock-top"><span class="steps"><i>CUT</i><i>COLOR</i><i>DELIVER</i></span><span class="tc">00:00:00:00</span></div><div class="tracks"><div></div><div></div><div></div><b class="head-line"></b></div>';
-  const skip = make('skip', document.body, 'button'); skip.type = 'button'; skip.textContent = 'تخطّي';
-  const steps = [...dock.querySelectorAll('.steps i')], tc = $('.tc', dock), rows = [...dock.querySelectorAll('.tracks>div')], line = $('.head-line', dock);
-  const size = () => dock.style.setProperty('--dock', Math.max(innerHeight - screen.getBoundingClientRect().bottom, Math.min(innerHeight * .27, 230)) + 'px');
-  scrollTo(0, 0); size(); addEventListener('resize', size);
+  const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const g = cv.getContext('webgl', { antialias: true });
+  let done = false, begin = 0, stale = false;
 
-  let done = false, next = 0, start = 0;
-  const clips = [];
-  function cut(i) {
-    const c = COL[i], from = CUTS[i], to = CUTS[CUTS.findIndex((t, k) => k > i && COL[k] === c)] || SPAN;
-    if (i < INTRO.length) {
-      const img = make('shot', panels[c], 'img'); img.alt = ''; img.src = poster(i); img.style.zIndex = 1; temp.push(img);
-      img.animate([{ transform: 'scale(1.09)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
-    } else panels[c].querySelectorAll('.shot,.dark').forEach(e => e.remove());        // تحته فيديو الواجهة الحي
-    const clip = make('clip', rows[c]);
-    clip.style.cssText = `left:${from / SPAN * 100}%;width:calc(${(to - from) / SPAN * 100}% - 3px);background-image:url(${poster(i)})`;
-    clip.animate([{ transform: 'translateY(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 160, easing: 'ease-out' });
-    clips.push(clip);
-  }
-  function snapName() {
-    const name = h1.textContent;
-    h1.classList.add('cutting');
-    const a = make('half a', h1, 'span'), b = make('half b', h1, 'span'), blade = make('blade', h1, 'span');
-    for (const e of [a, b, blade]) e.setAttribute('aria-hidden', 'true');
-    a.textContent = b.textContent = name;
-    const o = { duration: 620, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' };
-    a.animate([{ transform: 'translateX(9%)', opacity: 0 }, { transform: 'translateX(9%)', opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], o);
-    b.animate([{ transform: 'translateX(-9%)', opacity: 0 }, { transform: 'translateX(-9%)', opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], o);
-    blade.animate([{ clipPath: 'inset(-20px 0 -20px 100%)' }, { clipPath: 'inset(-20px 0)', offset: .45 }, { clipPath: 'inset(-20px 0)', opacity: 1, offset: .75 }, { clipPath: 'inset(-20px 0)', opacity: 0 }], { duration: 900, fill: 'both' });
-    setTimeout(() => { for (const e of [a, b, blade]) e.remove(); h1.classList.remove('cutting'); }, 920);
-  }
-  function deliver() {
+  const SKIP = ['pointerdown', 'keydown', 'wheel'];
+  function finish() {
     if (done) return; done = true;
-    removeEventListener('resize', size);
-    for (const e of [...temp, raw, wipe, skip]) e.remove();
-    dock.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 520, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' }).onfinish = () => dock.remove();
-    h1.style.animation = 'none'; snapName();
+    for (const e of SKIP) removeEventListener(e, finish);
+    h1.style.animation = sub.style.animation = 'none';       // الاسم ظاهر أصلًا، فلا يدخل مرة ثانية
     root.classList.remove('intro');
-    for (const [e, f] of EVENTS_OUT) removeEventListener(e, f);
+    site.style.transform = site.style.opacity = site.style.borderRadius = '';
+    cv.remove();
+    if (g) g.getExtension('WEBGL_lose_context')?.loseContext();
   }
-  const EVENTS_OUT = [['pointerdown', deliver], ['keydown', deliver], ['wheel', deliver]];
-  for (const [e, f] of EVENTS_OUT) addEventListener(e, f, { passive: true });
+  for (const e of SKIP) addEventListener(e, finish, { passive: true });
 
-  function frame(now) {
-    if (done) return;
-    start ||= now;
-    const t = (now - start) / 1000;
-    while (next < CUTS.length && t >= CUTS[next]) cut(next++);
-    const f = Math.floor(t * 25), two = n => String(n).padStart(2, '0');
-    tc.textContent = `00:00:${two(Math.floor(f / 25))}:${two(f % 25)}`;
-    line.style.left = Math.min(t / SPAN, 1) * 100 + '%';
-    const g = Math.max(0, Math.min(1, (t - GRADE[0]) / (GRADE[1] - GRADE[0]))), e = g * g * (3 - 2 * g), left = (1 - e) * 100;
-    if (g > 0) {
-      raw.style.clipPath = `inset(0 ${100 - left}% 0 0)`; wipe.style.left = left + '%'; wipe.style.opacity = g < 1 ? 1 : 0;
-      clips.forEach(c => { if (!c.graded && c.offsetLeft / rows[0].offsetWidth * 100 >= left - 4) { c.graded = true; c.classList.add('graded'); } });
-    }
-    const s = t < GRADE[0] ? 0 : t < GRADE[1] ? 1 : 2;
-    steps.forEach((x, i) => x.classList.toggle('on', i === s));
-    if (t >= GRADE[1] + .18) return deliver();
-    requestAnimationFrame(frame);
+  function setup() {
+    // أطلس 4×3: صور الواجهة الثلاث ثم صور INTRO التسع
+    const cw = 289, ch = 432, atlas = document.createElement('canvas'), ac = atlas.getContext('2d');
+    atlas.width = cw * 4; atlas.height = ch * 3; ac.fillStyle = '#2a261b'; ac.fillRect(0, 0, atlas.width, atlas.height);
+    const urls = [...[...document.querySelectorAll('.panels video')].map(v => v.poster), ...INTRO.map(s => `assets/posters/${s}.jpg`)];
+    const loads = urls.map(async (src, i) => {
+      const m = new Image(); m.src = src; await m.decode();
+      const s = Math.max(cw / m.naturalWidth, ch / m.naturalHeight), w = cw / s, h = ch / s;
+      ac.drawImage(m, (m.naturalWidth - w) / 2, (m.naturalHeight - h) * .4, w, h, i % 4 * cw, (i >> 2) * ch, cw, ch);
+      stale = true;
+    });
+
+    const p = g.createProgram();
+    const add = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); g.attachShader(p, s); };
+    add(g.VERTEX_SHADER, `attribute vec3 p;attribute vec2 l;attribute vec3 d;varying vec2 L;varying vec3 D;varying float Z;
+      void main(){L=l;D=d;Z=-p.z;gl_Position=vec4(p.x*${LENS}/${asp.toFixed(5)},p.y*${LENS},Z*1.0025-.1,Z);}`);
+    add(g.FRAGMENT_SHADER, `precision highp float;varying vec2 L;varying vec3 D;varying float Z;uniform sampler2D T;
+      void main(){
+        vec2 e=abs(L-.5)-vec2(.475,.485)+.05;if(length(max(e,0.))+min(max(e.x,e.y),0.)>.05)discard;
+        float i=floor(D.x+.5);vec2 u=clamp(L,.008,.992);
+        vec3 c=texture2D(T,(vec2(mod(i,4.),floor(i/4.))+vec2(u.x,1.-u.y))/vec2(4.,3.)).rgb;
+        c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,D.z);
+        gl_FragColor=vec4(mix(vec3(.078),c,clamp(exp(-Z*.075)*D.y*1.5,0.,1.)),1.);}`);
+    g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error('tunnel');
+    g.useProgram(p);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    for (const [name, n, at] of [['p', 3, 0], ['l', 2, 12], ['d', 3, 20]]) { const a = g.getAttribLocation(p, name); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, n, g.FLOAT, false, 32, at); }
+    g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
+    g.enable(g.DEPTH_TEST); g.viewport(0, 0, cv.width, cv.height); g.clearColor(.078, .078, .078, 1);
+    stale = true;
+
+    const R = Math.hypot(1, asp) * 1.12, COLS = asp > 1 ? 12 : 8, STEP = 2 * Math.PI * R / COLS * 1.5, RINGS = 13, DEPTH = STEP * RINGS + .6;
+    return { loads, draw(t) {
+      if (stale) { stale = false; g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, atlas); }
+      const k = seg(t, .1, 4), cam = (DEPTH - LENS) * (.12 * k + .88 * k ** 2.7), roll = (.9 * k * k + .15 * k) * 1.1, color = seg(t, 1, 2.2), o = [];
+      for (let r = 0; r < RINGS; r++) {
+        const z0 = cam - r * STEP - 1, z1 = z0 - STEP * .97;
+        if (z1 > -.11) continue;
+        for (let i = 0; i < COLS; i++) {
+          const a = .1 + r * .09 + rnd(r * 31 + i) * .25, lit = 1 - (1 - seg(t, a, a + .4)) ** 4;
+          for (let q = 0; q < 3; q++) {                        // كل صورة ثلاث شرائح حتى تنحني مع الجدار
+            const turn = j => (i + (q + j) / 3) / COLS * 2 * Math.PI + roll + (r % 2 ? 1 : -1) * t * .09 + r * .26, A = turn(0), B = turn(1);
+            const v = [[A, z0, q / 3, 0], [B, z0, (q + 1) / 3, 0], [B, z1, (q + 1) / 3, 1], [A, z1, q / 3, 1]];
+            for (const n of [0, 1, 2, 0, 2, 3]) { const [w, z, x, y] = v[n]; o.push(Math.cos(w) * R, Math.sin(w) * R, Math.min(z, -.11), x, y, (r * 5 + i * 7) % 12, lit, color); }
+          }
+        }
+      }
+      g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+      g.bufferData(g.ARRAY_BUFFER, new Float32Array(o), g.DYNAMIC_DRAW); g.drawArrays(g.TRIANGLES, 0, o.length / 8);
+      site.style.transform = `scale(${LENS / (DEPTH - cam)})`;
+      site.style.borderRadius = 40 * (1 - k) + 'px';
+      site.style.opacity = seg(t, .2, .8);
+    } };
   }
-  // لا ننتظر الصور أكثر من ثانية وربع
-  Promise.race([Promise.all(CUTS.map((_, i) => { const m = new Image(); m.src = poster(i); return m.decode().catch(() => {}); })), new Promise(r => setTimeout(r, 1250))])
-    .then(() => requestAnimationFrame(frame));
-  setTimeout(deliver, 7000);   // ضمان: لا يعلق الموقع أبدًا
+  try {
+    if (!g) throw new Error('no webgl');
+    const tunnel = setup();
+    const frame = now => {
+      if (done) return;
+      begin ||= now;
+      const t = (now - begin) / 1000;
+      if (t >= END) return finish();
+      tunnel.draw(t);
+      requestAnimationFrame(frame);
+    };
+    // ننتظر الصور والخط، لكن ليس أكثر من ثانية ونصف؛ والمتأخر منها يظهر أثناء الطيران
+    Promise.race([Promise.allSettled([...tunnel.loads, document.fonts.load('700 40px "Thmanyah Display"', 'أ')]), new Promise(r => setTimeout(r, 1500))])
+      .then(() => { if (done) return; tunnel.draw(0); requestAnimationFrame(frame); });
+    setTimeout(finish, 8000);   // ضمان: لا يعلق الموقع أبدًا
+  } catch { finish(); }          // جهاز بلا WebGL يفتح الموقع مباشرة
 }
 
 /* ═══════════════ مشغل الفيديو ═══════════════ */
