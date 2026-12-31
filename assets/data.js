@@ -410,6 +410,12 @@ const GRADES = [
    ترتيب أقسام الصفحة الرئيسية — غيّر الترتيب هنا فقط
    ------------------------------------------------------------------ */
 
+/* لقطات الافتتاحية التسع بالترتيب (من assets/posters) */
+const INTRO = [
+  'salla-madinah', 'prime-icecream', 'leopard-oud', 'mahally-safqat', 'foodex',
+  'made-in-saudi', 'locals-lookbook', 'al-shami-live', 'luluat-almaali',
+];
+
 /* عجلة اللوجوهات: assets/logos/<file>.webp، كلها على لوحة 640×460 شفافة حتى تتساوى الأحجام */
 const CLIENTS = [
   { file: 'salla',           name: 'سلة' },

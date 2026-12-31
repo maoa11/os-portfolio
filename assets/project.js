@@ -41,4 +41,5 @@ document.getElementById('detail').innerHTML = `
 const film = document.querySelector('.film video');
 film.addEventListener('play', () => bg.pause());
 film.addEventListener('pause', () => bg.play().catch(() => {}));
+film.addEventListener('error', () => film.insertAdjacentHTML('afterend', '<p>تعذّر تشغيل الفيديو — حدّث الصفحة وجرّب مرة ثانية</p>'), { once: true });
 })();

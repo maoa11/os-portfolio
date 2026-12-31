@@ -14,7 +14,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23141414%22/%3E%3Ctext x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2219%22 font-style=%22italic%22 fill=%22%238a7847%22%3EO%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/thmanyahserifdisplay-Bold.woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=5">
+<script>
+/* الافتتاحية: مع كل زيارة، إلا عند الرجوع من صفحة مشروع أو رابط مباشر أو تقليل الحركة */
+if (!location.hash && document.referrer.indexOf('project.html') < 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('intro');
+  setTimeout(function () { document.documentElement.classList.remove('intro'); }, 9000);
+}
+</script>
 </head>
 <body>
 <main>
@@ -24,9 +31,9 @@
   <header class="bar bar-top"><span>OSAMA ANWAR</span></header>
   <div class="screen">
     <div class="panels">
-      <div><video src="assets/hero/1.mp4" poster="assets/hero/1.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
-      <div><video src="assets/hero/2.mp4" poster="assets/hero/2.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
-      <div><video src="assets/hero/3.mp4" poster="assets/hero/3.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+      <div><video src="assets/hero/1.mp4?v=5" poster="assets/hero/1.jpg?v=5" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+      <div><video src="assets/hero/2.mp4?v=5" poster="assets/hero/2.jpg?v=5" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+      <div><video src="assets/hero/3.mp4?v=5" poster="assets/hero/3.jpg?v=5" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
     </div>
     <div class="title">
       <h1>أسامة أنور</h1>
@@ -91,7 +98,7 @@
   </figure>
 </div>
 
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/data.js?v=5"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>
